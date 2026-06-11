@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>Daily TTS V3</title>
+
+<style>
+
+:root{
+
+--bg:#0f172a;
+--card:#1e293b;
+--card2:#334155;
+
+--blue:#2563eb;
+--green:#16a34a;
+--orange:#ea580c;
+--red:#dc2626;
+
+--text:#ffffff;
+
+}
+
+*{
+
+margin:0;
+padding:0;
+box-sizing:border-box;
+
+}
+
+body{
+
+background:var(--bg);
+color:var(--text);
+
+font-family:
+Segoe UI,
+Arial,
+sans-serif;
+
+padding:20px;
+
+}
+
+.header{
+
+margin-bottom:20px;
+
+}
+
+.header h1{
+
+font-size:34px;
+
+}
+
+.header p{
+
+opacity:.8;
+
+}
+
+.card{
+
+background:var(--card);
+
+padding:20px;
+
+border-radius:12px;
+
+margin-bottom:20px;
+
+}
+
+.grid{
+
+display:grid;
+
+grid-template-columns:
+1fr 1fr;
+
+gap:20px;
+
+}
+
+textarea{
+
+width:100%;
+
+border:none;
+
+border-radius:10px;
+
+padding:12px;
+
+resize:vertical;
+
+min-height:150px;
+
+}
+
+input[type=text]{
+
+width:100%;
+
+padding:12px;
+
+border:none;
+
+border-radius:10px;
+
+}
+
+button{
+
+border:none;
+
+padding:10px 15px;
+
+border-radius:10px;
+
+cursor:pointer;
+
+background:var(--blue);
+
+color:white;
+
+margin:5px;
+
+}
+
+button:hover{
+
+opacity:.9;
+
+}
+
+audio{
+
+width:100%;
+
+}
+
+.resultado{
+
+background:var(--card2);
+
+padding:15px;
+
+border-radius:10px;
+
+min-height:80px;
+
+}
+
+.progresso{
+
+font-size:22px;
+
+font-weight:bold;
+
+margin-bottom:10px;
+
+}
+
+.timer{
+
+position:fixed;
+
+bottom:20px;
+
+right:20px;
+
+background:var(--card);
+
+padding:15px;
+
+border-radius:12px;
+
+}
+
+.timer-display{
+
+font-size:24px;
+
+font-weight:bold;
+
+text-align:center;
+
+margin-bottom:10px;
+
+}
+
+@media(max-width:900px){
+
+.grid{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+.tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip .tooltiptext {
+
+    visibility: hidden;
+
+    width: 320px;
+
+    background-color: #111827;
+
+    color: #fff;
+
+    text-align: left;
+
+    border-radius: 8px;
+
+    padding: 10px;
+
+    position: absolute;
+
+    z-index: 999;
+
+    bottom: 125%;
+
+    left: 50%;
+
+    margin-left: -160px;
+
+    opacity: 0;
+
+    transition: opacity 0.2s;
+
+    font-size: 13px;
+
+    line-height: 1.4;
+}
+
+.tooltip:hover .tooltiptext {
+
+    visibility: visible;
+
+    opacity: 1;
+}
+
+.info-icon {
+
+    display: inline-block;
+
+    width: 18px;
+
+    height: 18px;
+
+    line-height: 18px;
+
+    text-align: center;
+
+    border-radius: 50%;
+
+    background: #475569;
+
+    color: white;
+
+    font-size: 12px;
+
+    margin-left: 5px;
+
+    cursor: help;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h1>Daily TTS V3</h1>
+
+<p>
+Batch Audio Validation Tool
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>
+Importar
+</h2>
+
+<br>
+
+<label>
+IDs dos Áudios
+</label>
+
+<textarea
+id="audioIds"
+placeholder="000000005&#10;000000007&#10;000000020"
+></textarea>
+
+<br><br>
+
+<label>
+Selecionar Áudios (Seleccionar Audios)
+</label>
+
+<br><br>
+
+<input
+type="file"
+id="audioUpload"
+accept=".wav,.mp3,.ogg"
+multiple
+>
+
+<br><br>
+
+<label>
+Sentence (Oración)
+</label>
+
+<textarea
+id="loteSentence"
+></textarea>
+
+<br><br>
+
+<label>
+SiDi_Transcription (SiDi_Transcripción)
+</label>
+
+<textarea
+id="loteTranscribed"
+></textarea>
+
+<br><br>
+
+<button
+onclick="carregarLote()"
+>
+
+Carregar Lote (Cargar lote)
+
+</button>
+
+</div>
+
+<div class="card">
+
+<div
+class="progresso"
+id="contador"
+>
+
+Nenhum lote carregado (No hay lotes cargados)
+
+</div>
+
+<div id="arquivoAtual">
+
+Arquivo: -
+
+</div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>Áudio</h2>
+
+<audio
+id="audioPlayer"
+controls
+></audio>
+
+<br><br>
+
+<button
+onclick="retroceder()"
+>
+
+⏪ 5s
+
+</button>
+
+<button
+onclick="avancar()"
+>
+
+⏩ 5s
+
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>
+Comparação (Comparación)
+</h2>
+
+<button
+onclick="comparar()"
+>
+
+Comparar
+
+</button>
+
+<br><br>
+
+<div
+class="resultado"
+id="comparacao"
+>
+
+Nenhuma comparação (Sin comparación)
+
+</div>
+
+</div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>
+Texto Esperado
+</h2>
+
+<textarea
+id="esperado"
+readonly
+></textarea>
+
+</div>
+
+<div class="card">
+
+<h2>
+Texto Transcrito
+</h2>
+
+<textarea
+id="transcrito"
+readonly
+></textarea>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>
+Classificação (Clasificación)
+</h2>
+
+<div class="tooltip">
+
+<button onclick="selecionarTipo('Accuracy')">
+Accuracy
+</button>
+
+<span class="info-icon">?</span>
+
+<span class="tooltiptext">
+Falha na pronúncia de palavras que não se enquadram nos outros 3 critérios. (No pronunciar correctamente palabras que no cumplan con los otros 3 criterios.)
+</span>
+
+</div>
+
+<div class="tooltip">
+
+<button onclick="selecionarTipo('NE English Name')">
+NE English Name
+</button>
+
+<span class="info-icon">?</span>
+
+<span class="tooltiptext">
+Falha na pronúncia de Entidades Nomeadas em Inglês. (Error en la pronunciación de Entidades Nombradas en Inglés.)
+</span>
+
+</div>
+
+<div class="tooltip">
+
+<button onclick="selecionarTipo('English Word')">
+English Word
+</button>
+
+<span class="info-icon">?</span>
+
+<span class="tooltiptext">
+Falha na pronúncia de palavras em Inglês. (Pronunciación incorrecta de palabras en inglés) 
+</span>
+
+</div>
+
+<div class="tooltip">
+
+<button onclick="selecionarTipo('Name Entity')">
+Name Entity
+</button>
+
+<span class="info-icon">?</span>
+
+<span class="tooltiptext">
+Falha na pronúncia de Entidades Nomeadas em qualquer idioma diferente do Inglês. (No pronunciar correctamente las Entidades Nombradas en ningún idioma que no sea inglés.)
+</span>
+
+</div>
+
+<div class="tooltip">
+
+<button onclick="selecionarTipo('Wrong Transcription')">
+Wrong Transcription
+</button>
+
+<span class="info-icon">?</span>
+
+<span class="tooltiptext">
+Áudio não possui problema de pronúncia. Houve erro apenas na transcrição. (El audio no presenta problemas de pronunciación. El error se encontraba únicamente en la transcripción.)
+</span>
+
+</div>
+
+<div class="tooltip">
+
+<button onclick="selecionarTipo('Normal Operation')">
+Normal Operation
+</button>
+
+<span class="info-icon">?</span>
+
+<span class="tooltiptext">
+A sentença pode conter elementos não pronunciáveis pelo TTS, causando WER diferente de zero. (La frase puede contener elementos que no son pronunciables por el sistema de texto a voz, lo que da como resultado un WER distinto de cero.)
+</span>
+
+</div>
+
+<div class="tooltip">
+
+<button onclick="selecionarTipo('English Sentence')">
+English Sentence
+</button>
+
+<span class="info-icon">?</span>
+
+<span class="tooltiptext">
+A sentença está completamente em inglês e não pode ser avaliada. (La oración está completamente en inglés y no puede ser evaluada.)
+</span>
+
+</div>
+
+<div class="tooltip">
+
+</div>
+
+<br><br>
+
+<div id="tipoSelecionado">
+
+Nenhum tipo selecionado (Ningún tipo seleccionado)
+
+</div>
+
+<br>
+
+<div id="camposErro">
+
+<label>
+Original
+</label>
+
+<input
+type="text"
+id="original"
+>
+
+<br><br>
+
+<label>
+Falado (Hablado)
+</label>
+
+<input
+type="text"
+id="falado"
+>
+
+</div>
+
+<br>
+
+<div
+class="resultado"
+id="resultadoAtual"
+>
+
+Nenhum resultado (sin resultados)
+
+</div>
+
+<br>
+
+<button onclick="adicionarFalha()">
+Adicionar Falha (Agregar Falla)
+</button>
+
+<button onclick="salvarItem()">
+Salvar Resultado (Guardar Resultado)
+</button>
+
+</div>
+
+<div class="card">
+
+<button
+onclick="anterior()"
+>
+◀ Anterior
+</button>
+
+<button
+onclick="proximo()"
+>
+Próximo ▶
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>
+Histórico (Historial)
+</h2>
+
+<textarea
+id="comentarios"
+style="height:250px;"
+></textarea>
+
+<br>
+
+<button
+onclick="copiarComentarios()"
+>
+
+Copiar para Excel (Copiar a Excel)
+
+</button>
+
+</div>
+
+<div class="timer">
+
+<div
+id="timerDisplay"
+class="timer-display"
+>
+00:00:00
+</div>
+
+<button onclick="pauseTimer()">
+Pausar
+</button>
+
+<button onclick="resumeTimer()">
+Play
+</button>
+
+<button onclick="resetTimer()">
+Reset
+</button>
+
+</div>
+
+<script>
+
+let audios = [];
+let audiosFiltrados = [];
+let idsAudios = [];
+
+let frasesEsperadas = [];
+let frasesTranscritas = [];
+
+let comentarios = [];
+let falhasTemporarias = [];
+
+let indiceAtual = 0;
+
+let tipoAtual = "";
+
+const player =
+document.getElementById(
+"audioPlayer"
+);
+
+function carregarLote(){
+
+   idsAudios =
+document
+.getElementById("audioIds")
+.value
+.split("\n")
+.map(x => {
+
+    x = x.trim();
+
+    if(!x) return "";
+
+    const partes = x.split("/");
+
+    const arquivo =
+    partes[partes.length - 1];
+
+    return arquivo.replace(
+        /\.[^/.]+$/,
+        ""
+    );
+
+})
+.filter(x => x);
+
+    frasesEsperadas =
+    document
+    .getElementById("loteSentence")
+    .value
+    .split("\n")
+    .filter(x => x.trim());
+
+    frasesTranscritas =
+    document
+    .getElementById("loteTranscribed")
+    .value
+    .split("\n")
+    .filter(x => x.trim());
+
+    audios =
+    [...document
+    .getElementById("audioUpload")
+    .files];
+
+    audiosFiltrados = [];
+
+    idsAudios.forEach(id => {
+
+        const audioEncontrado =
+        audios.find(a => {
+
+            const nome =
+            a.name.replace(
+            /\.[^/.]+$/,
+            ""
+            );
+
+            return nome === id;
+
+        });
+
+        if(audioEncontrado){
+
+            audiosFiltrados.push(
+            audioEncontrado
+            );
+
+        }
+
+    });
+
+    comentarios =
+    new Array(
+    audiosFiltrados.length
+    ).fill("");
+
+    mostrarItem(0);
+
+    alert(
+    "Lote carregado."
+    );
+}
+
+function mostrarItem(i){
+
+    indiceAtual = i;
+
+    falhasTemporarias = [];
+
+    document
+    .getElementById(
+    "contador"
+    ).innerHTML =
+
+    `Item ${i+1} / ${audiosFiltrados.length}`;
+
+    document
+    .getElementById(
+    "arquivoAtual"
+    ).innerHTML =
+
+    "Arquivo: " +
+
+    (
+        audiosFiltrados[i]
+        ? audiosFiltrados[i].name
+        : "-"
+    );
+
+    document
+    .getElementById(
+    "esperado"
+    ).value =
+
+    frasesEsperadas[i] || "";
+
+    document
+    .getElementById(
+    "transcrito"
+    ).value =
+
+    frasesTranscritas[i] || "";
+
+    if(
+    audiosFiltrados[i]
+    ){
+
+        player.src =
+        URL.createObjectURL(
+        audiosFiltrados[i]
+        );
+
+    }
+
+    document
+    .getElementById(
+    "resultadoAtual"
+    ).innerHTML =
+
+    comentarios[i]
+    || "Nenhum resultado";
+}
+
+function comparar(){
+
+    const esperado =
+    document
+    .getElementById(
+    "esperado"
+    ).value
+    .trim();
+
+    const transcrito =
+    document
+    .getElementById(
+    "transcrito"
+    ).value
+    .trim();
+
+    const esp =
+    esperado.split(/\s+/);
+
+    const tra =
+    transcrito.split(/\s+/);
+
+    let htmlEsperado = "";
+    let htmlTranscrito = "";
+
+    esp.forEach(p=>{
+
+        if(
+            tra.includes(p)
+        ){
+
+            htmlEsperado +=
+            p + " ";
+
+        }else{
+
+            htmlEsperado +=
+            `<span style="color:#ef4444;font-weight:bold">${p}</span> `;
+        }
+
+    });
+
+    tra.forEach(p=>{
+
+        if(
+            esp.includes(p)
+        ){
+
+            htmlTranscrito +=
+            p + " ";
+
+        }else{
+
+            htmlTranscrito +=
+            `<span style="color:#ef4444;font-weight:bold">${p}</span> `;
+        }
+
+    });
+
+    document
+    .getElementById(
+    "comparacao"
+    ).innerHTML =
+
+    "<b>Esperado:</b><br><br>"
+    + htmlEsperado
+
+    + "<br><br><b>Transcrito:</b><br><br>"
+
+    + htmlTranscrito;
+}
+
+function selecionarTipo(tipo){
+
+    tipoAtual = tipo;
+
+    document
+    .getElementById(
+    "tipoSelecionado"
+    ).innerHTML =
+
+    "<b>Tipo:</b> "
+    + tipo;
+
+    const mostrarCampos =
+
+    tipo === "Accuracy" ||
+    tipo === "NE English Name" ||
+    tipo === "English Word" ||
+    tipo === "Name Entity";
+
+    document
+    .getElementById(
+    "camposErro"
+    ).style.display =
+
+    mostrarCampos
+    ? "block"
+    : "none";
+}
+
+function gerarResultado(){
+
+    if(!tipoAtual){
+
+        alert(
+        "Selecione um tipo."
+        );
+
+        return null;
+    }
+
+    const tiposComTexto =
+
+    tipoAtual === "Accuracy" ||
+    tipoAtual === "NE English Name" ||
+    tipoAtual === "English Word" ||
+    tipoAtual === "Name Entity";
+
+    if(tiposComTexto){
+
+        const original =
+        document
+        .getElementById(
+        "original"
+        )
+        .value
+        .trim();
+
+        const falado =
+        document
+        .getElementById(
+        "falado"
+        )
+        .value
+        .trim();
+
+        if(
+            !original ||
+            !falado
+        ){
+
+            alert(
+            "Preencha Original e Falado."
+            );
+
+            return null;
+        }
+
+        return `${tipoAtual}: "${original} -> ${falado}"`;
+
+    }
+
+    return tipoAtual;
+}
+
+function adicionarFalha(){
+
+    const resultado =
+    gerarResultado();
+
+    if(resultado === null){
+        return;
+    }
+
+    falhasTemporarias.push(
+        resultado
+    );
+
+    document
+    .getElementById(
+    "resultadoAtual"
+    ).innerHTML =
+
+    falhasTemporarias.join(
+    " / "
+    );
+
+    document
+    .getElementById(
+    "original"
+    ).value = "";
+
+    document
+    .getElementById(
+    "falado"
+    ).value = "";
+}
+
+function salvarItem(){
+
+    if(
+        falhasTemporarias.length === 0
+    ){
+
+        const resultado =
+        gerarResultado();
+
+        if(resultado){
+
+            falhasTemporarias.push(
+            resultado
+            );
+        }
+    }
+
+    comentarios[
+    indiceAtual
+    ] =
+
+    falhasTemporarias.join(
+    " / "
+    );
+
+    document
+    .getElementById(
+    "resultadoAtual"
+    ).innerHTML =
+
+    comentarios[
+    indiceAtual
+    ];
+
+    atualizarComentarios();
+}
+
+function atualizarComentarios(){
+
+    document
+    .getElementById(
+    "comentarios"
+    ).value =
+
+    comentarios.join("\n");
+}
+
+function proximo(){
+
+    salvarItem();
+
+    if(
+
+        indiceAtual <
+
+        audiosFiltrados.length - 1
+
+    ){
+
+        mostrarItem(
+        indiceAtual + 1
+        );
+
+    }
+}
+
+function anterior(){
+
+    if(
+        indiceAtual > 0
+    ){
+
+        mostrarItem(
+        indiceAtual - 1
+        );
+
+    }
+}
+
+function copiarComentarios(){
+
+    navigator.clipboard
+    .writeText(
+
+    document
+    .getElementById(
+    "comentarios"
+    ).value
+
+    );
+
+    alert(
+    "Comentários copiados."
+    );
+}
+
+function avancar(){
+
+    player.currentTime += 5;
+}
+
+function retroceder(){
+
+    player.currentTime -= 5;
+}
+
+let segundos =
+
+parseInt(
+
+localStorage.getItem(
+"dailytts_timer_v3"
+)
+
+) || 0;
+
+let rodando =
+
+localStorage.getItem(
+"dailytts_running_v3"
+);
+
+rodando =
+rodando !== "false";
+
+function atualizarTimer(){
+
+    let h =
+
+    Math.floor(
+    segundos / 3600
+    );
+
+    let m =
+
+    Math.floor(
+    (segundos % 3600) / 60
+    );
+
+    let s =
+
+    segundos % 60;
+
+    document
+    .getElementById(
+    "timerDisplay"
+    )
+    .innerText =
+
+    String(h)
+    .padStart(2,"0")
+
+    + ":"
+
+    + String(m)
+    .padStart(2,"0")
+
+    + ":"
+
+    + String(s)
+    .padStart(2,"0");
+}
+
+setInterval(()=>{
+
+    if(rodando){
+
+        segundos++;
+
+        localStorage.setItem(
+        "dailytts_timer_v3",
+        segundos
+        );
+    }
+
+    atualizarTimer();
+
+},1000);
+
+function pauseTimer(){
+
+    rodando = false;
+
+    localStorage.setItem(
+    "dailytts_running_v3",
+    false
+    );
+}
+
+function resumeTimer(){
+
+    rodando = true;
+
+    localStorage.setItem(
+    "dailytts_running_v3",
+    true
+    );
+}
+
+function resetTimer(){
+
+    if(
+        !confirm(
+        "Deseja zerar o cronômetro?"
+        )
+    ){
+        return;
+    }
+
+    segundos = 0;
+
+    localStorage.setItem(
+    "dailytts_timer_v3",
+    0
+    );
+
+    atualizarTimer();
+}
+
+atualizarTimer();
+
+</script>
+
+</body>
+
+</html>
